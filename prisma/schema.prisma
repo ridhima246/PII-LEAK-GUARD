@@ -1,0 +1,44 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  password  String    // Hashed password
+  scans     Scan[]
+  settings  Settings?
+  createdAt DateTime  @default(now())
+}
+
+model Settings {
+  id                   String  @id @default(uuid())
+  userId               String  @unique
+  user                 User    @relation(fields: [userId], references: [id])
+  detectAadhaar        Boolean @default(true)
+  detectPhone          Boolean @default(true)
+  detectEmail          Boolean @default(true)
+  detectCard           Boolean @default(true)
+  detectAddress        Boolean @default(true)
+  detectName           Boolean @default(true)
+  sensitivity          String  @default("normal") // strict, normal, relaxed
+}
+
+model Scan {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id])
+  riskScore     String   // Low, Medium, High
+  piiTypesFound String   // JSON array of strings e.g. '["Email", "Phone"]'
+  actionTaken   String   // "Redacted", "Sent Anyway"
+  createdAt     DateTime @default(now())
+}
